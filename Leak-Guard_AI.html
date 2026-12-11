@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEAK-GUARD AI — Pitch Deck</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #0ea5e9;
+            --accent-hover: #0284c7;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+            --sidebar-width: 240px;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --accent: #0284c7;
+            --accent-hover: #0369a1;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --border: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+        }
+
+        body.is-fullscreen .sidebar,
+        body.is-fullscreen .top-bar,
+        body.is-fullscreen .progress-container {
+            display: none !important;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--accent);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            overflow-y: auto;
+            flex: 1;
+            padding: 10px 0;
+        }
+
+        .sidebar-menu li {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu li:hover, .sidebar-menu li.active {
+            background-color: rgba(14, 165, 233, 0.1);
+            color: var(--accent);
+            border-left-color: var(--accent);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .top-bar {
+            height: 50px;
+            padding: 0 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .top-bar-title {
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+        }
+
+        .btn-accent:hover {
+            background: var(--accent-hover);
+            color: #fff;
+        }
+
+        .btn-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 12px;
+            padding: 6px 12px;
+            background: rgba(14, 165, 233, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-link:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            width: 14.28%;
+            transition: width 0.3s ease;
+        }
+
+        .slides-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease-in-out;
+            padding: 40px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transform: translateX(30px);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        /* 1-Slayd uchun maxsus uslublar */
+        .slide-intro {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            padding: 40px 20px;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--accent);
+            text-transform: uppercase;
+            text-align: center;
+            letter-spacing: 2px;
+            text-shadow: 0 0 25px rgba(14, 165, 233, 0.4);
+            margin-bottom: 15px;
+        }
+
+        .hero-description {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            text-align: center;
+            max-width: 780px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .hero-highlight {
+            color: var(--accent);
+            font-weight: bold;
+            background: rgba(14, 165, 233, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(14, 165, 233, 0.2);
+        }
+
+        .author-box {
+            align-self: flex-start;
+            margin-top: auto;
+            padding: 12px 18px;
+            border-left: 4px solid var(--accent);
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 0 8px 8px 0;
+        }
+
+        .author-box p {
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .author-box p.sub {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .slide-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card h3 {
+            color: var(--accent);
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .card p, .card li {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .card-detail {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--accent);
+            color: #38bdf8;
+            font-size: 0.85rem;
+        }
+
+        .card.open .card-detail {
+            display: block;
+        }
+
+        .nav-buttons {
+            position: absolute;
+            bottom: 25px;
+            right: 35px;
+            display: flex;
+            gap: 10px;
+            z-index: 5;
+        }
+
+        .btn-arrow {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            padding: 0;
+        }
+
+        .badge {
+            background: var(--accent);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: inline-block;
+            align-self: flex-start;
+        }
+
+        .highlight {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        #demoCanvas {
+            width: 100%;
+            height: 180px;
+            background: #020617;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .ending-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .ending-overlay.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Menu -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fa-solid fa-droplet"></i> Leak-Guard AI
+        </div>
+        <ul class="sidebar-menu" id="sidebarMenu">
+            <li onclick="goToSlide(0)" class="active"><i class="fa-solid fa-house"></i> 1. Kirish</li>
+            <li onclick="goToSlide(1)"><i class="fa-solid fa-triangle-exclamation"></i> 2. Muammo & Manbalar</li>
+            <li onclick="goToSlide(2)"><i class="fa-solid fa-lightbulb"></i> 3. Yechim (AI & IoT)</li>
+            <li onclick="goToSlide(3)"><i class="fa-solid fa-desktop"></i> 4. Mahsulot / Demo</li>
+            <li onclick="goToSlide(4)"><i class="fa-solid fa-chart-pie"></i> 5. Bozor & Biznes Model</li>
+            <li onclick="goToSlide(5)"><i class="fa-solid fa-chess"></i> 6. Raqobat Afzalligi</li>
+            <li onclick="goToSlide(6)"><i class="fa-solid fa-rocket"></i> 7. Roadmap & Kontakt</li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="top-bar-title">IT Queens — Universitet bosqichi 2026</div>
+            <div class="controls">
+                <button class="btn" onclick="toggleTheme()"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+                <button class="btn" onclick="toggleFullscreen()"><i class="fa-solid fa-expand"></i> Fullscreen</button>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Slides Container -->
+        <div class="slides-container">
+            
+            <!-- Slide 1: Kirish -->
+            <div class="slide active">
+                <div class="slide-intro">
+                    <div style="margin: auto 0; text-align: center;">
+                        <h1 class="hero-title">LEAK-GUARD AI</h1>
+                        <p class="hero-description">
+                            Suv sizib chiqishi va quvur yorilishini sun'iy intellekt hamda IoT sensorlari orqali <span class="hero-highlight">oldindan prognoz qiluvchi</span> milliy platforma.
+                        </p>
+                    </div>
+
+                    <div class="author-box">
+                        <p><i class="fa-solid fa-user highlight"></i> <strong>Sevinchoy Alimova</strong></p>
+                        <p class="sub"><i class="fa-solid fa-graduation-cap"></i> UrDU Axborot xavfsizligi 3-bosqich</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Muammo & Rasmiy Manbalar -->
+            <div class="slide">
+                <h2 class="slide-title"><i class="fa-solid fa-circle-exclamation"></i> Muammoning Dolzarbligi & Rasmiy Dalillar</h2>
+                
+                <div class="grid-4">
+                    <!-- 1-kartochka -->
+                    <div class="card" onclick="toggleCard(this)">
+                        <div>
+                            <span class="badge" style="background:#ef4444;">1. Xorazm Muammosi</span>
+                            <h3 style="margin-top:8px;">Sho'rlanish & Korroziya</h3>
+                            <a href="https://gov.uz/eco" target="_blank" class="btn-link" onclick="event.stopPropagation()"><i class="fa-solid fa-arrow-up-right-from-square"></i> Xorazm Ekologiya Hisoboti</a>
+                        </div>
+                        <div class="card-detail">Grunt suvlarining metall quvurlarni tez zanglatishi natijasida yashirin sizib chiqish darajasi yuqori va quvurlar yaroqlilik muddatidan 2 barobar tezroq ishdan chiqadi.</div>
+                    </div>
+
+                    <!-- 2-kartochka -->
+                    <div class="card" onclick="toggleCard(this)">
+                        <div>
+                            <span class="badge" style="background:#f59e0b;">2. Respublika Darajasi</span>
+                            <h3 style="margin-top:8px;">35% - 40% Suv Yo'qotilishi</h3>
+                            <a href="https://uzsuv.uz/ru/open-data" target="_blank" class="btn-link" onclick="event.stopPropagation()"><i class="fa-solid fa-database"></i> O'zsuvta'minot Ochiq Ma'lumotlari</a>
+                        </div>
+                        <div class="card-detail">Eskirgan infratuzilma sababli toza ichimlik suvi iste'molchiga yetib bormasdan yerga singib ketadi. Respublika bo'ylab har yili millionlab kubometr toza ichimlik suvi magistral quvurlardagi avariyalar sababli besamar yo'qoladi.</div>
+                    </div>
+
+                    <!-- 3-kartochka -->
+                    <div class="card" onclick="toggleCard(this)">
+                        <div>
+                            <span class="badge" style="background:#0ea5e9;">3. Davlat Siyosati</span>
+                            <h3 style="margin-top:8px;">Smart Water Mandati</h3>
+                            <a href="https://lex.uz/docs/-5065403" target="_blank" class="btn-link" onclick="event.stopPropagation()"><i class="fa-solid fa-file-contract"></i> PQ-4871 Smart Water Qarori</a>
+                        </div>
+                        <div class="card-detail">Suv obyektlariga IoT va avtomatlashtirilgan monitoring joriy etish bo'yicha Prezident qarorlari. PQ-4871 sonli qaror ijrosini ta'minlash va suv resurslarini raqamlashtirish bo'yicha davlat topshiriqlari mavjud.</div>
+                    </div>
+
+                    <!-- 4-kartochka -->
+                    <div class="card" onclick="toggleCard(this)">
+                        <div>
+                            <span class="badge" style="background:#8b5cf6;">4. Global Miqyos</span>
+                            <h3 style="margin-top:8px;">$14 Milliard / Yil</h3>
+                            <a href="https://www.adb.org/projects/51240-001/main" target="_blank" class="btn-link" onclick="event.stopPropagation()"><i class="fa-solid fa-globe"></i> ADB & World Bank Loyihalari</a>
+                        </div>
+                        <div class="card-detail">Dunyo bo'ylab yashirin suv sizishi oqibatida yetkaziladigan bevosita iqtisodiy zarar. Jahon banki va Osiyo taraqqiyot banki ma'lumotlariga ko'ra ichimlik suvi isrofi global iqtisodiyotga katta zarar yetkazmoqda.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Yechim -->
+            <div class="slide">
+                <h2 class="slide-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Yechim: Leak-Guard AI</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3><i class="fa-solid fa-microchip"></i> 1. IoT Sensorlar Tarmog'i</h3>
+                        <p>Quvurlarga o'rnatiladigan arzon giroskobik, micro-pressure (bosim) va oqim sensorlari orqali real-time ma'lumot yig'iladi.</p>
+                    </div>
+                    <div class="card">
+                        <h3><i class="fa-solid fa-brain"></i> 2. Predictive Machine Learning</h3>
+                        <p>AI modeli bosimdagi anomaliyalarni tahlil qilib, quvur yorilishidan <strong>bir necha soat oldin</strong> avariya xavfini prognoz qiladi.</p>
+                    </div>
+                </div>
+                <div class="card" style="margin-top: 15px; border-color: var(--accent);" onclick="toggleCard(this)">
+                    <p><i class="fa-solid fa-circle-check highlight"></i> <strong>Noyob ustunlik:</strong> Reaktiv emas (avariya sodir bo'lgach emas), balki PREDICTIVE (oldinga ko'ra) ishlaydi.</p>
+                    <div class="card-detail">Qo'shimcha: Ushbu AI platformasini kelgusida gaz va issiqlik quvurlarida ham qo'llash imkoniyati mavjud.</div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Mahsulot / Demo -->
+            <div class="slide">
+                <h2 class="slide-title"><i class="fa-solid fa-desktop"></i> Mahsulot Interfeysi & Live WAAW Demo</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3><i class="fa-solid fa-chart-line"></i> Real-Time Pressure Wave (Bosim Grafigi)</h3>
+                        <canvas id="demoCanvas"></canvas>
+                        <p style="font-size: 0.8rem; margin-top: 8px; color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> AI status: Anomaliya aniqlandi (-1.2 Bar drop)</p>
+                    </div>
+                    <div class="card" style="display: flex; flex-direction: column; justify-content: center; background: rgba(14, 165, 233, 0.05);">
+                        <div style="text-align: center;">
+                            <i class="fa-solid fa-radar" style="font-size: 3rem; color: var(--accent); margin-bottom: 10px;"></i>
+                            <h4>GIS Map Radar Node Tracking</h4>
+                            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 8px;">
+                                Aniq koordinata: <strong>41.5568° N, 60.6228° E (Urganch)</strong><br>
+                                Zarar yetish xavfi: <strong>Yuqori (89%)</strong>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Bozor va Biznes Model -->
+            <div class="slide">
+                <h2 class="slide-title"><i class="fa-solid fa-chart-pie"></i> Bozor & Biznes Model</h2>
+                <div class="grid-3" style="margin-bottom: 20px;">
+                    <div class="card" style="text-align: center;" onclick="toggleCard(this)">
+                        <span class="badge">TAM</span>
+                        <h2 class="highlight" style="font-size: 2rem; margin: 8px 0;">$22.5 B</h2>
+                        <p style="font-size: 0.8rem;">Global Smart Water Boshqaruv Bozori</p>
+                        <div class="card-detail">Dunyo bo'ylab umumiy bozor hajmi.</div>
+                    </div>
+                    <div class="card" style="text-align: center;" onclick="toggleCard(this)">
+                        <span class="badge">SAM</span>
+                        <h2 class="highlight" style="font-size: 2rem; margin: 8px 0;">$180 M</h2>
+                        <p style="font-size: 0.8rem;">Markaziy Osiyo Kommunal Infratuzilmasi</p>
+                        <div class="card-detail">Mintaqaviy qamrab olinishi mumkin bo'lgan bozor.</div>
+                    </div>
+                    <div class="card" style="text-align: center;" onclick="toggleCard(this)">
+                        <span class="badge">SOM</span>
+                        <h2 class="highlight" style="font-size: 2rem; margin: 8px 0;">$15 M</h2>
+                        <p style="font-size: 0.8rem;">O'zbekistondagi Dastlabki Target Bozor</p>
+                        <div class="card-detail">Dastlabki 3 yilda maqsad qilingan bozor segmenti.</div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>B2G & B2B SaaS Subskripsiya</h3>
+                        <p>Suv ta'minoti korxonalari uchun oylik/yillik dasturiy obuna va monitoring platformasi.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Hardware Setup & API</h3>
+                        <p>IoT sensor tugunlarini o'rnatish va yirik Smart-Complex'lar uchun integratsiya API.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Raqobat Afzalligi -->
+            <div class="slide">
+                <h2 class="slide-title"><i class="fa-solid fa-chess"></i> Raqobatchilardan Ustunlik</h2>
+                <div class="card">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left;">
+                        <tr style="border-bottom: 2px solid var(--border); color: var(--accent);">
+                            <th style="padding: 10px;">Xususiyat</th>
+                            <th style="padding: 10px;">Klassik SCADA</th>
+                            <th style="padding: 10px;">Xorijiy Analoqlar</th>
+                            <th style="padding: 10px;" class="highlight">Leak-Guard AI</th>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 10px;">AI Prognozlash</td>
+                            <td style="padding: 10px;">❌ Yo'q</td>
+                            <td style="padding: 10px;">Qisman</td>
+                            <td style="padding: 10px;" class="highlight">✅ Aniq (Predictive)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 10px;">Tannarx</td>
+                            <td style="padding: 10px;">Qimmat</td>
+                            <td style="padding: 10px;">O'ta Qimmat</td>
+                            <td style="padding: 10px;" class="highlight">✅ Arzon va Hamyonbop</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px;">Lokal Infratuzilma</td>
+                            <td style="padding: 10px;">Cheklangan</td>
+                            <td style="padding: 10px;">Mos emas</td>
+                            <td style="padding: 10px;" class="highlight">✅ Xorazm/O'zb sharoitiga mos</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Slide 7: Roadmap & Kontakt -->
+            <div class="slide">
+                <h2 class="slide-title"><i class="fa-solid fa-rocket"></i> Roadmap & Aloqa</h2>
+                <div class="grid-3" style="margin-bottom: 25px;">
+                    <div class="card">
+                        <span class="badge">Phase 1 (Q3 2026)</span>
+                        <h3 style="margin-top: 8px;">Xorazm Pilot</h3>
+                        <p>Lokal suv inshootida MVP sinovidan o'tkazish.</p>
+                    </div>
+                    <div class="card">
+                        <span class="badge">Phase 2 (Q4 2026)</span>
+                        <h3 style="margin-top: 8px;">Scaling</h3>
+                        <p>Respublika bo'ylab sensorlar va AI modullarini kengaytirish.</p>
+                    </div>
+                    <div class="card">
+                        <span class="badge">Phase 3 (2027)</span>
+                        <h3 style="margin-top: 8px;">Tijoratlashtirish</h3>
+                        <p>B2G va B2B shartnomalarni amalga oshirish.</p>
+                    </div>
+                </div>
+
+                <div class="card" style="text-align: center; border-color: var(--accent);" onclick="showEnding()">
+                    <h3 class="highlight" style="font-size: 1.3rem; margin-bottom: 5px;">Taqdimotni Yakunlash</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">E'tiboringiz uchun rahmat oynasini ochish uchun bosing.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="nav-buttons">
+            <button class="btn btn-arrow" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="btn btn-accent btn-arrow" onclick="nextSlide()"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+    </div>
+
+    <!-- WoW Ending Overlay -->
+    <div class="ending-overlay" id="endingOverlay" onclick="hideEnding()">
+        <i class="fa-solid fa-droplet highlight" style="font-size: 4rem; margin-bottom: 20px;"></i>
+        <h1 style="font-size: 2.5rem; color: #fff; margin-bottom: 10px;">E'tiboringiz uchun rahmat!</h1>
+        <p style="font-size: 1.2rem; color: var(--accent); margin-bottom: 20px;">Sevinchoy Alimova — IT Queens 2026</p>
+        <p style="font-size: 0.95rem; color: var(--text-secondary); max-width: 500px;">Savollar va hamkorlik uchun tayyorman!</p>
+        <span style="margin-top: 30px; font-size: 0.8rem; color: var(--text-secondary);">(Oynani yopish uchun bosing)</span>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const menuItems = document.querySelectorAll('#sidebarMenu li');
+        const progressBar = document.getElementById('progressBar');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (menuItems[index]) menuItems[index].classList.remove('active');
+            });
+
+            slides[currentSlide].classList.add('active');
+            if (menuItems[currentSlide]) menuItems[currentSlide].classList.add('active');
+            
+            const progress = ((currentSlide + 1) / slides.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            if (currentSlide === 3) {
+                initCanvas();
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateSlide();
+        }
+
+        function toggleCard(cardElement) {
+            cardElement.classList.toggle('open');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('themeIcon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.setAttribute('data-theme', 'light');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+        }
+
+        function toggleFullscreen() {
+            const body = document.body;
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+                body.classList.add('is-fullscreen');
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    body.classList.remove('is-fullscreen');
+                }
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                document.body.classList.remove('is-fullscreen');
+            }
+        });
+
+        /* WAAW Canvas Animation */
+        let animationId;
+        function initCanvas() {
+            const canvas = document.getElementById('demoCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+
+            let step = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.beginPath();
+                ctx.strokeStyle = '#0ea5e9';
+                ctx.lineWidth = 2;
+
+                for (let x = 0; x < canvas.width; x++) {
+                    let y = canvas.height / 2 + Math.sin((x + step) * 0.05) * 15;
+                    if (x > canvas.width * 0.65 && x < canvas.width * 0.8) {
+                        y += Math.sin((x + step) * 0.2) * 35;
+                    }
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                step += 2;
+                animationId = requestAnimationFrame(draw);
+            }
+            cancelAnimationFrame(animationId);
+            draw();
+        }
+
+        function showEnding() {
+            document.getElementById('endingOverlay').classList.add('active');
+        }
+
+        function hideEnding() {
+            document.getElementById('endingOverlay').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
